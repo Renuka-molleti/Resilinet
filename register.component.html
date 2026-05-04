@@ -1,0 +1,247 @@
+<!-- register.component.html — US01: User Registration -->
+<div class="register-page">
+  <header class="brand-header">
+    <span class="brand-logo">⚡ Resili-Net</span>
+    <p class="brand-tagline">Community Resilience Resource Network</p>
+  </header>
+
+  <div class="register-card">
+    <!-- Step badge -->
+    <div class="step-badge">
+      <mat-icon>person_add</mat-icon> US01 — User Registration
+    </div>
+
+    <h1 class="card-title">Create your account</h1>
+
+    <!-- Progress stepper -->
+    <div class="stepper">
+      <ng-container *ngFor="let s of steps; let i = index">
+        <div class="step-node"
+             [class.completed]="step > i + 1"
+             [class.active]="step === i + 1">
+          <span *ngIf="step > i + 1">✓</span>
+          <span *ngIf="step <= i + 1">{{ i + 1 }}</span>
+        </div>
+        <div class="step-line" *ngIf="i < steps.length - 1"
+             [class.completed]="step > i + 1"></div>
+      </ng-container>
+    </div>
+    <div class="step-labels">
+      <span *ngFor="let s of steps">{{ s.label }}</span>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+
+      <!-- ── STEP 1: Account Details ── -->
+      <div class="form-step" *ngIf="step === 1">
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>First Name</mat-label>
+            <input matInput formControlName="firstName" placeholder="Sarah" />
+            <mat-error *ngIf="form.get('firstName')?.hasError('required')">First name is required</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Last Name</mat-label>
+            <input matInput formControlName="lastName" placeholder="Mitchell" />
+            <mat-error *ngIf="form.get('lastName')?.hasError('required')">Last name is required</mat-error>
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email Address</mat-label>
+          <input matInput type="email" formControlName="email" placeholder="sarah@example.com" />
+          <mat-icon matPrefix>email</mat-icon>
+          <mat-error *ngIf="form.get('email')?.hasError('required')">Email is required</mat-error>
+          <mat-error *ngIf="form.get('email')?.hasError('email')">Please enter a valid email</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Phone Number</mat-label>
+          <input matInput formControlName="phone" placeholder="+1 (555) 048-2910" />
+          <mat-icon matPrefix>phone</mat-icon>
+          <mat-error *ngIf="form.get('phone')?.hasError('required')">Phone number is required</mat-error>
+          <mat-error *ngIf="form.get('phone')?.hasError('pattern')">Please enter a valid phone number</mat-error>
+        </mat-form-field>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Password</mat-label>
+            <input matInput [type]="showPassword ? 'text' : 'password'" formControlName="password" />
+            <button mat-icon-button matSuffix type="button" (click)="showPassword = !showPassword">
+              <mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-error *ngIf="form.get('password')?.hasError('minlength')">Minimum 8 characters</mat-error>
+            <mat-error *ngIf="form.get('password')?.hasError('passwordStrength')">
+              Must include uppercase, lowercase, number & special character
+            </mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Confirm Password</mat-label>
+            <input matInput [type]="showConfirmPassword ? 'text' : 'password'" formControlName="confirmPassword" />
+            <button mat-icon-button matSuffix type="button" (click)="showConfirmPassword = !showConfirmPassword">
+              <mat-icon>{{ showConfirmPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-error *ngIf="form.hasError('passwordMismatch') && form.get('confirmPassword')?.touched">
+              Passwords do not match
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <!-- Password strength bar -->
+        <div class="password-strength" *ngIf="form.get('password')?.value">
+          <span class="strength-label">Password strength</span>
+          <span class="strength-text" [class]="passwordStrengthClass">{{ passwordStrengthLabel }}</span>
+          <div class="strength-bar">
+            <div class="strength-fill" [class]="passwordStrengthClass"
+                 [style.width.%]="passwordStrength * 20"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STEP 2: Verification ── -->
+      <div class="form-step" *ngIf="step === 2">
+        <div class="verification-info">
+          <mat-icon class="verify-icon">mark_email_unread</mat-icon>
+          <h3>Verify your contact details</h3>
+          <p>We sent verification codes to your email and phone number.</p>
+        </div>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email Verification Code</mat-label>
+          <input matInput formControlName="emailCode" placeholder="Enter 6-digit code" maxlength="6" />
+          <mat-icon matPrefix>email</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>SMS Verification Code</mat-label>
+          <input matInput formControlName="phoneCode" placeholder="Enter 6-digit code" maxlength="6" />
+          <mat-icon matPrefix>sms</mat-icon>
+        </mat-form-field>
+
+        <div class="resend-links">
+          <a href="#" (click)="$event.preventDefault()">Resend email code</a>
+          <a href="#" (click)="$event.preventDefault()">Resend SMS code</a>
+        </div>
+      </div>
+
+      <!-- ── STEP 3: Location ── -->
+      <div class="form-step" *ngIf="step === 3">
+        <div class="location-section">
+          <div class="location-badge">
+            <mat-icon>location_on</mat-icon>
+            Location (Step 3 of 4)
+          </div>
+
+          <!-- Map placeholder -->
+          <div class="map-preview">
+            <div class="map-placeholder" *ngIf="!detectedLocation">
+              <mat-icon>map</mat-icon>
+              <span>{{ locationLoading ? 'Detecting your location...' : 'Enter your address below' }}</span>
+            </div>
+            <div class="map-with-pin" *ngIf="detectedLocation">
+              <mat-icon class="location-pin">place</mat-icon>
+              <span class="location-tooltip">Your location</span>
+              <p class="coords">{{ detectedLocation.latitude | number:'1.4-4' }}, {{ detectedLocation.longitude | number:'1.4-4' }}</p>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>City</mat-label>
+              <input matInput formControlName="city" placeholder="Portland" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>ZIP Code</mat-label>
+              <input matInput formControlName="zipCode" placeholder="97201" />
+              <mat-error *ngIf="form.get('zipCode')?.hasError('pattern')">Invalid ZIP code</mat-error>
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Street Address</mat-label>
+            <input matInput formControlName="street" placeholder="123 Main St" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>State</mat-label>
+            <input matInput formControlName="state" placeholder="Oregon" />
+          </mat-form-field>
+
+          <div class="privacy-toggle">
+            <mat-slide-toggle formControlName="showApproximateLocation" color="primary">
+              Show approximate location only
+            </mat-slide-toggle>
+          </div>
+
+          <button mat-stroked-button type="button" (click)="detectLocation()" class="detect-btn">
+            <mat-icon>my_location</mat-icon>
+            Use my GPS location
+          </button>
+        </div>
+      </div>
+
+      <!-- ── STEP 4: Profile ── -->
+      <div class="form-step" *ngIf="step === 4">
+        <h3 class="section-subtitle">Emergency Contact (Optional)</h3>
+        <p class="section-hint">Add an emergency contact to increase your profile completeness to 85%.</p>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Contact Name</mat-label>
+            <input matInput formControlName="emergencyContactName" placeholder="John Mitchell" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Contact Phone</mat-label>
+            <input matInput formControlName="emergencyContactPhone" placeholder="+1 (555) 000-0000" />
+          </mat-form-field>
+        </div>
+
+        <!-- Profile completeness -->
+        <div class="completeness-bar">
+          <div class="completeness-header">
+            <span>Profile Completeness</span>
+            <span class="pct">{{ profileCompleteness }}%</span>
+          </div>
+          <mat-progress-bar mode="determinate" [value]="profileCompleteness" color="primary"></mat-progress-bar>
+          <p class="completeness-hint">Add emergency contact to reach 85%</p>
+        </div>
+
+        <!-- Terms of Service -->
+        <div class="terms-section">
+          <mat-checkbox formControlName="acceptedTerms" color="primary">
+            I agree to the <a href="#">Terms of Service</a> and acknowledge this platform is intended for
+            emergency community resource sharing. I understand my location may be shared during emergencies.
+          </mat-checkbox>
+          <mat-error *ngIf="form.get('acceptedTerms')?.hasError('required') && form.get('acceptedTerms')?.touched">
+            You must accept the terms to continue
+          </mat-error>
+        </div>
+      </div>
+
+      <!-- ── Navigation ── -->
+      <div class="form-actions">
+        <button mat-stroked-button type="button" *ngIf="step > 1" (click)="prevStep()">
+          ← Back
+        </button>
+        <button mat-flat-button color="primary" type="button"
+                *ngIf="step < totalSteps"
+                [disabled]="!isStepValid(step)"
+                (click)="nextStep()">
+          Continue →
+        </button>
+        <button mat-flat-button color="primary" type="submit"
+                *ngIf="step === totalSteps"
+                [disabled]="form.invalid || loading">
+          <mat-spinner diameter="20" *ngIf="loading"></mat-spinner>
+          <span *ngIf="!loading">Create Account & Continue →</span>
+        </button>
+      </div>
+
+      <mat-error *ngIf="error" class="global-error">{{ error }}</mat-error>
+    </form>
+
+    <div class="signin-link">
+      Already have an account? <a routerLink="/auth/login">Sign in</a>
+    </div>
+  </div>
+</div>
